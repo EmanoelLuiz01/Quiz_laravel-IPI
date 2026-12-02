@@ -70,9 +70,13 @@
         <p class="s" style="margin:4px 0 10px">Questão ${estado.i + 1} de ${estado.fila.length} · ${estado.acertos} acertos</p>
         <div class="row" style="margin-top:0"><button class="btn" id="cont">Continuar</button>
         <button class="btn g" id="desc">Descartar</button></div></div>` : ""}
+      <div class="row" style="margin:0 0 10px">
+        <button class="btn g" id="todos" style="padding:8px 14px" ${estado.selecionados.size === TESTES.length ? "disabled" : ""}>Marcar todos</button>
+        <button class="btn g" id="nenhum" style="padding:8px 14px" ${estado.selecionados.size === 0 ? "disabled" : ""}>Desmarcar tudo</button>
+      </div>
       <div class="grid">${TESTES.map((t) => `
         <button class="t ${estado.selecionados.has(t.id) ? "on" : ""}" data-id="${t.id}">
-          <span>${t.titulo}</span><small>${t.questoes.length} questões</small>
+          <span>${t.titulo}${t.novo ? ' <em class="selo">Novo</em>' : ""}</span><small>${t.questoes.length} questões</small>
         </button>`).join("")}</div>
       <label><input type="checkbox" id="emb" ${estado.embaralhar ? "checked" : ""}> Embaralhar questões e alternativas</label>
       <div class="row"><button class="btn" id="go" ${estado.selecionados.size ? "" : "disabled"}>Começar</button></div>`;
@@ -81,6 +85,8 @@
       $("#cont").onclick = mostrarQuestao;
       $("#desc").onclick = () => { estado.ativa = false; salvar(); telaInicial(); };
     }
+    $("#todos").onclick = () => { estado.selecionados = new Set(TESTES.map((t) => t.id)); salvar(); telaInicial(); };
+    $("#nenhum").onclick = () => { estado.selecionados.clear(); salvar(); telaInicial(); };
     app.querySelectorAll(".t").forEach((b) => (b.onclick = () => {
       const id = b.dataset.id;
       estado.selecionados.has(id) ? estado.selecionados.delete(id) : estado.selecionados.add(id);

@@ -12,7 +12,7 @@ treino-laravel/
 ├── js/
 │   ├── banco.js        # registrarTeste(): lista central de minitestes
 │   └── app.js          # telas, embaralhar, placar, refazer erradas
-└── data/               # um arquivo por miniteste (01 a 09)
+└── data/               # um arquivo por miniteste (01 a 13)
     ├── 01-primeiro-contato.js
     └── ...
 ```
@@ -23,10 +23,7 @@ A rodada em andamento, os minitestes marcados e a opção de embaralhar ficam sa
 
 ## Como adicionar um miniteste
 
-1. Crie `data/10-nome.js` com `registrarTeste({ id, titulo, questoes: [...] })`.
+1. Crie `data/14-nome.js` com `registrarTeste({ id, titulo, questoes: [...] })`.
 2. Cada questão: `{ pergunta, alternativas: [...], correta: <índice 0..n>, feedback }`.
-3. Inclua `<script src="data/10-nome.js"></script>` no `index.html`, antes do `app.js`.
-
-## Observação
-
-Em `08-controllers.js` e `09-views-blade.js`, o gabarito e o feedback foram definidos pelo Claude (o Forms não mostrou as respostas). Confira com a apostila.
+3. Inclua `<script src="data/14-nome.js"></script>` no `index.html`, antes do `app.js`.
+4. (Opcional) Para mostrar o selo "Novo" na seleção, acrescente `novo: true` ao objeto do teste; para tirar, apague essa linha.

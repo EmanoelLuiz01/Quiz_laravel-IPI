@@ -1,5 +1,5 @@
 // Miniteste 08 — Controllers
-// Atenção: gabarito e feedback definidos por Claude (não vieram do Forms). Conferir com a apostila.
+// Gabarito e feedback conferidos com o Forms.
 registrarTeste({
   "id": "controllers",
   "titulo": "Controllers",
@@ -13,7 +13,7 @@ registrarTeste({
         "Excluir o livro atual antes de validar e criar um novo registro com o mesmo identificador."
       ],
       "correta": 2,
-      "feedback": "Rule::unique(...)->ignore($book) ignora o registro atual na checagem de unicidade, mas ainda rejeita o ISBN de outro livro. A validação deve ocorrer no servidor e só os dados validados devem atualizar o Model."
+      "feedback": "ignore($book) desconsidera o registro que está sendo editado na verificação de unicidade, mas continua rejeitando valores usados por outros livros. Apenas $validated deve ser persistido."
     },
     {
       "pergunta": "O que acontece em public function show(Book $book) quando a rota contém /books/{book}?",
@@ -24,7 +24,7 @@ registrarTeste({
         "A action pode receber qualquer nome de variável, mesmo sem correspondência com {book}."
       ],
       "correta": 1,
-      "feedback": "É o route model binding: o Laravel busca o Book pelo valor da URL, injeta o Model na action e devolve 404 se não existir. O nome da variável deve corresponder ao parâmetro da rota."
+      "feedback": "No route model binding implícito, o Laravel usa o parâmetro da rota para buscar o Model. A correspondência entre {book}, $book e o tipo Book permite receber o objeto diretamente."
     },
     {
       "pergunta": "Qual alternativa descreve corretamente o papel de um Controller em uma aplicação Laravel?",
@@ -35,7 +35,7 @@ registrarTeste({
         "Executar no navegador para capturar diretamente os eventos da interface."
       ],
       "correta": 1,
-      "feedback": "O Controller coordena: recebe a requisição, aciona Models/validações e escolhe a resposta. Estrutura do banco é das migrations; HTML é das Views; regras da entidade, do Model."
+      "feedback": "O Controller atende requisições no servidor, coordena o trabalho com Models e serviços e escolhe a resposta. A estrutura do banco fica nas migrations e o HTML fica nas Views."
     },
     {
       "pergunta": "Quando o route model binding encontra um livro, isso também comprova automaticamente que o usuário atual possui permissão para editá-lo ou excluí-lo.",
@@ -44,7 +44,7 @@ registrarTeste({
         "Falso"
       ],
       "correta": 1,
-      "feedback": "Falso. O binding apenas localiza o registro. Autorização é outra responsabilidade (policies, gates, etc.) e precisa ser verificada à parte."
+      "feedback": "Encontrar o registro e autorizar uma operação são verificações diferentes. A aplicação ainda precisa implementar o controle de acesso apropriado."
     },
     {
       "pergunta": "Em formulários Blade, @csrf inclui a proteção CSRF e @method('PUT') ou @method('DELETE') permite representar métodos que o formulário HTML não envia diretamente.",
@@ -53,7 +53,7 @@ registrarTeste({
         "Falso"
       ],
       "correta": 0,
-      "feedback": "Verdadeiro. Formulários HTML só enviam GET e POST. @method faz o spoofing de PUT/PATCH/DELETE, e @csrf inclui o token de proteção."
+      "feedback": "Os formulários usam POST, e @method informa ao Laravel que a operação deve ser interpretada como PUT, PATCH ou DELETE. @csrf inclui o token de proteção."
     },
     {
       "pergunta": "Ao acessar /books?title=Laravel, qual abordagem é adequada dentro da action index?",
@@ -64,7 +64,7 @@ registrarTeste({
         "Buscar o título na migration, pois parâmetros da URL não chegam ao Controller."
       ],
       "correta": 0,
-      "feedback": "O Laravel injeta o objeto Request na action. input() lê o parâmetro e filled() confirma que ele existe e não está vazio antes de filtrar."
+      "feedback": "O Laravel injeta o objeto Request na action. input() recupera uma entrada e filled() permite verificar se ela possui valor antes de modificar a consulta."
     },
     {
       "pergunta": "Ao declarar Route::resource(), o Laravel implementa automaticamente as operações, cria as Views e gera as migrations do CRUD.",
@@ -73,7 +73,7 @@ registrarTeste({
         "Falso"
       ],
       "correta": 1,
-      "feedback": "Falso. Route::resource() só registra as rotas convencionais apontando para as actions. Controller, Views e migrations continuam sendo criados e escritos por você."
+      "feedback": "Route::resource() registra as rotas convencionais. As actions, operações, Views e migrations ainda precisam ser implementadas pelo desenvolvedor."
     },
     {
       "pergunta": "Qual alternativa relaciona corretamente formas de resposta que uma action pode devolver?",
@@ -84,7 +84,7 @@ registrarTeste({
         "Toda action precisa devolver uma página HTML e não pode retornar texto, redirecionamento ou JSON."
       ],
       "correta": 2,
-      "feedback": "view() renderiza uma View com dados, redirect()->route() manda o navegador para outra rota e response()->json() devolve JSON. compact() só empacota variáveis em array."
+      "feedback": "A resposta depende da operação. O Controller pode devolver texto, uma View, um redirecionamento ou dados em JSON."
     },
     {
       "pergunta": "Qual alternativa descreve corretamente as actions convencionais de um resource controller?",
@@ -95,7 +95,7 @@ registrarTeste({
         "create e edit exibem formulários; store e update persistem dados; destroy realiza a exclusão."
       ],
       "correta": 3,
-      "feedback": "index lista, show exibe um, create/edit mostram formulários, store/update gravam dados e destroy exclui."
+      "feedback": "No padrão resource, create e edit apenas apresentam os formulários. As alterações no banco são realizadas por store, update e destroy."
     },
     {
       "pergunta": "Qual alternativa cria corretamente BookController e liga GET /books à action index?",
@@ -106,7 +106,7 @@ registrarTeste({
         "php artisan make:controller BookController e Route::get('/books', [BookController::class, 'index'])."
       ],
       "correta": 3,
-      "feedback": "make:controller cria o Controller e Route::get('/books', [BookController::class, 'index']) liga o endereço e o método HTTP à action."
+      "feedback": "make:controller cria a classe em app/Http/Controllers. A rota informa o método HTTP, o endereço, a classe e a action que atenderá a requisição."
     }
   ]
 });

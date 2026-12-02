@@ -1,5 +1,5 @@
 // Miniteste 09 — Views e Blade
-// Atenção: gabarito e feedback definidos por Claude (não vieram do Forms). Conferir com a apostila.
+// Gabarito e feedback conferidos com o Forms.
 registrarTeste({
   "id": "views-blade",
   "titulo": "Views e Blade",
@@ -11,7 +11,7 @@ registrarTeste({
         "Falso"
       ],
       "correta": 1,
-      "feedback": "Falso. old() e @error só cuidam da apresentação depois de uma falha. Quem valida de fato é o servidor (ex.: $request->validate())."
+      "feedback": "old() e @error apenas ajudam a reapresentar o formulário. O Controller ainda precisa validar os dados no servidor, por exemplo com $request->validate()."
     },
     {
       "pergunta": "Qual alternativa descreve corretamente o Blade em uma aplicação Laravel?",
@@ -22,7 +22,7 @@ registrarTeste({
         "É uma linguagem de estilos que substitui o CSS das páginas da aplicação."
       ],
       "correta": 1,
-      "feedback": "O Blade é o mecanismo de templates do Laravel. Ele é processado no servidor e o navegador recebe apenas o HTML resultante."
+      "feedback": "Blade combina HTML com expressões e diretivas de apresentação. O Laravel processa os arquivos .blade.php no servidor, e o navegador recebe o HTML resultante."
     },
     {
       "pergunta": "Para simplificar o Controller, é recomendável fazer consultas, inserções e exclusões diretamente nos arquivos Blade.",
@@ -31,7 +31,7 @@ registrarTeste({
         "Falso"
       ],
       "correta": 1,
-      "feedback": "Falso. A View deve cuidar da apresentação. Consultas e alterações de dados ficam no Controller/Model, mantendo as responsabilidades separadas."
+      "feedback": "A View deve apresentar os dados recebidos. Consultas e alterações devem ser coordenadas pelo Controller e pelos componentes responsáveis, preservando a separação de responsabilidades."
     },
     {
       "pergunta": "Qual estrutura é apropriada para o formulário Blade que atualiza um livro existente?",
@@ -42,7 +42,7 @@ registrarTeste({
         "Usar method='POST', a rota books.destroy e @method('DELETE')."
       ],
       "correta": 2,
-      "feedback": "O HTML envia POST; @method('PUT') representa o método de atualização, @csrf inclui o token e a rota books.update trata a requisição."
+      "feedback": "O formulário HTML envia POST. @csrf inclui a proteção da requisição, e @method informa ao Laravel que a operação deve ser tratada como PUT na rota de atualização."
     },
     {
       "pergunta": "O Laravel pode renderizar páginas com Blade sem um starter kit e também pode fornecer uma API para um front-end mantido em outro projeto.",
@@ -51,7 +51,7 @@ registrarTeste({
         "Falso"
       ],
       "correta": 0,
-      "feedback": "Verdadeiro. O Laravel funciona com Blade tradicional ou como back-end de API para um front-end separado; um starter kit não é obrigatório."
+      "feedback": "Blade pode ser usado diretamente, sem instalar um starter kit. Em outra arquitetura, o Laravel pode devolver dados, frequentemente em JSON, para uma interface separada."
     },
     {
       "pergunta": "Qual recurso do Blade é mais adequado para percorrer uma coleção de livros e também apresentar uma mensagem quando ela estiver vazia?",
@@ -62,7 +62,7 @@ registrarTeste({
         "@csrf com @method, pois essas diretivas controlam a exibição de listas."
       ],
       "correta": 1,
-      "feedback": "@forelse percorre a coleção e @empty define o que mostrar quando não há registros."
+      "feedback": "@forelse percorre os registros disponíveis e @empty define o conteúdo mostrado quando a coleção não contém itens."
     },
     {
       "pergunta": "Cadastro e edição de livros compartilham os mesmos campos. Qual solução reaproveita o formulário e ajuda após uma falha de validação?",
@@ -73,7 +73,7 @@ registrarTeste({
         "Incluir um parcial com @include, usar old() para recuperar entradas e @error para apresentar a mensagem do campo."
       ],
       "correta": 3,
-      "feedback": "Um parcial com @include evita duplicação; old() devolve o que o usuário digitou e @error mostra a mensagem de cada campo. A validação continua no servidor."
+      "feedback": "O parcial evita duplicar os campos. old() reapresenta a entrada anterior e @error mostra a mensagem associada ao campo, enquanto a validação continua sendo realizada no servidor."
     },
     {
       "pergunta": "Como um layout e uma página se relacionam na herança de templates do Blade?",
@@ -84,7 +84,7 @@ registrarTeste({
         "Cada página precisa repetir cabeçalho, menu e rodapé para que o Blade funcione."
       ],
       "correta": 2,
-      "feedback": "O layout define áreas com @yield. A página declara @extends('layout') e preenche essas áreas com @section."
+      "feedback": "O layout reúne a estrutura compartilhada e declara espaços com @yield. A página informa o layout com @extends e fornece o conteúdo desses espaços por meio de @section."
     },
     {
       "pergunta": "Ao executar return view('books.index', ['books' => $books]), o que o Controller faz?",
@@ -95,7 +95,7 @@ registrarTeste({
         "Renderiza books.index e disponibiliza os dados na variável $books da View."
       ],
       "correta": 3,
-      "feedback": "view('books.index', [...]) renderiza resources/views/books/index.blade.php e torna $books disponível na View."
+      "feedback": "O primeiro argumento identifica resources/views/books/index.blade.php. A chave books do array torna os dados acessíveis como $books durante a renderização da View."
     },
     {
       "pergunta": "Qual é a forma mais segura de apresentar no Blade o título de um livro informado por um usuário?",
@@ -106,7 +106,7 @@ registrarTeste({
         "Inserir o valor diretamente em uma tag script para o navegador validá-lo."
       ],
       "correta": 0,
-      "feedback": "{{ }} escapa o HTML, ajudando a evitar XSS. {!! !!} imprime sem escape e só deve ser usado com conteúdo confiável."
+      "feedback": "A sintaxe {{ ... }} apresenta o valor com escape de HTML, fazendo com que conteúdo como <script> apareça como texto. A saída {!! ... !!} não aplica esse escape e exige cuidado."
     },
     {
       "pergunta": "A View pode apresentar os links com $books->links('partials.pagination'), enquanto withQueryString() no Controller mantém o filtro de busca ao trocar de página.",
@@ -115,7 +115,7 @@ registrarTeste({
         "Falso"
       ],
       "correta": 0,
-      "feedback": "Verdadeiro. links() renderiza a paginação (inclusive com uma View personalizada) e withQueryString() preserva parâmetros como o filtro nos links das páginas."
+      "feedback": "links() renderiza os controles do paginador, podendo usar uma View personalizada. withQueryString() preserva parâmetros como a busca por título nos links das outras páginas."
     },
     {
       "pergunta": "Qual alternativa representa corretamente os relacionamentos na interface da biblioteca?",
@@ -126,7 +126,7 @@ registrarTeste({
         "Remover uma categoria de um livro deve excluir a categoria e suas associações com todos os outros livros."
       ],
       "correta": 0,
-      "feedback": "author_id fica em books; featured e position são dados da pivot (variam por livro e categoria); desassociar (detach) remove só o vínculo."
+      "feedback": "Na relação 1–N, o formulário envia o autor escolhido. Na relação N–N, featured e position descrevem cada associação. detach remove somente esse vínculo, preservando a categoria."
     }
   ]
 });
