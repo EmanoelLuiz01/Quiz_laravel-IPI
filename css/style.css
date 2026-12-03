@@ -52,3 +52,10 @@ body{font-size:17px}
 :root[data-theme="dark"] .selo{color:#1d1d1b}
 
 button:disabled{opacity:.45;cursor:not-allowed}
+
+.lin{display:grid;grid-template-columns:36px 1fr auto 44px;gap:10px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--bd)}
+.lin:last-child{border-bottom:0}
+.lin.eu{background:var(--okb);border-radius:8px}
+.lin .pos{font-weight:700;text-align:center}
+.lin .pt{font-weight:700}
+.lin small{color:var(--mut);text-align:right}

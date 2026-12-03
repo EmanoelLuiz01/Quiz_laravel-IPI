@@ -13,6 +13,7 @@
   };
   // Verdadeiro/Falso mantém a ordem original das alternativas
   const ehVF = (o) => o.length === 2 && o[0] === "Verdadeiro";
+  const totalQuestoes = TESTES.reduce((n, t) => n + t.questoes.length, 0);
 
   const estado = {
     selecionados: new Set(TESTES.map((t) => t.id)),
@@ -66,6 +67,7 @@
   function telaInicial() {
     app.innerHTML = `<h1>Treino — Laravel</h1>
       <p class="s">Escolha os minitestes e comece.</p>
+      ${blocoRanking()}
       ${estado.ativa ? `<div class="card"><b>Rodada em andamento</b>
         <p class="s" style="margin:4px 0 10px">Questão ${estado.i + 1} de ${estado.fila.length} · ${estado.acertos} acertos</p>
         <div class="row" style="margin-top:0"><button class="btn" id="cont">Continuar</button>
@@ -85,6 +87,7 @@
       $("#cont").onclick = mostrarQuestao;
       $("#desc").onclick = () => { estado.ativa = false; salvar(); telaInicial(); };
     }
+    ligarRanking();
     $("#todos").onclick = () => { estado.selecionados = new Set(TESTES.map((t) => t.id)); salvar(); telaInicial(); };
     $("#nenhum").onclick = () => { estado.selecionados.clear(); salvar(); telaInicial(); };
     app.querySelectorAll(".t").forEach((b) => (b.onclick = () => {
@@ -97,6 +100,57 @@
     $("#go").onclick = () => iniciar(
       TESTES.filter((t) => estado.selecionados.has(t.id)).flatMap((t) => t.questoes)
     );
+  }
+
+  // ---- Ranking online (só aparece se o Firebase estiver configurado) ----
+  function blocoRanking() {
+    if (!window.Ranking || !Ranking.disponivel) return "";
+    const nome = Ranking.apelido();
+    if (nome) {
+      return `<div class="card topo"><span>Jogando como <b>${escapar(nome)}</b>
+        <button class="btn g" id="troca" style="padding:2px 10px;min-height:30px;margin-left:6px">trocar</button></span>
+        <button class="btn" id="rk" style="padding:8px 14px">🏆 Ranking</button></div>`;
+    }
+    return `<div class="card"><b>🏆 Entre no ranking</b>
+      <p class="s" style="margin:4px 0 10px">Escolha um apelido (não use seu nome completo).</p>
+      <div class="row" style="margin:0"><input id="apelido" maxlength="20" placeholder="Seu apelido"
+        style="flex:1;min-width:0;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit">
+        <button class="btn" id="salvarNome">Entrar</button></div>
+      <p id="erroNome" class="s" style="margin:6px 0 0;color:var(--er)"></p></div>`;
+  }
+
+  function ligarRanking() {
+    if (!window.Ranking || !Ranking.disponivel) return;
+    if (Ranking.apelido()) {
+      $("#rk").onclick = telaRanking;
+      $("#troca").onclick = () => { Ranking.limparApelido(); telaInicial(); };
+    } else {
+      $("#salvarNome").onclick = () => {
+        if (Ranking.definirApelido($("#apelido").value)) telaInicial();
+        else $("#erroNome").textContent = "Use de 2 a 20 caracteres.";
+      };
+    }
+  }
+
+  async function telaRanking() {
+    app.innerHTML = `<div class="topo"><h1 style="margin:0">🏆 Ranking</h1><button class="btn g" id="inicio">← Início</button></div>
+      <p class="s" style="margin:6px 0 14px">Pontos = questões diferentes que você já acertou (máx. ${totalQuestoes}). Empate: maior precisão.</p>
+      <div id="lista" class="card">Carregando…</div>
+      <div class="row"><button class="btn g" id="atualizar">Atualizar</button></div>`;
+    $("#inicio").onclick = telaInicial;
+    $("#atualizar").onclick = telaRanking;
+    try {
+      await Ranking.sincronizar();
+      const lista = await Ranking.top(50);
+      const medalhas = ["🥇", "🥈", "🥉"];
+      $("#lista").innerHTML = lista.length ? lista.map((j, n) => `
+        <div class="lin ${j.id === Ranking.meuId() ? "eu" : ""}">
+          <span class="pos">${medalhas[n] || n + 1}</span><span>${escapar(j.apelido || "—")}</span>
+          <span class="pt">${j.pontos}/${totalQuestoes}</span><small>${j.precisao}%</small></div>`).join("")
+        : "Ninguém no ranking ainda. Seja o primeiro!";
+    } catch (e) {
+      $("#lista").textContent = "Não foi possível carregar o ranking agora. Verifique a internet e tente de novo.";
+    }
   }
 
   function iniciar(lista) {
@@ -139,6 +193,7 @@
       x.disabled = true;
       if (opcoes[n].certa) x.classList.add("ok");
     });
+    if (window.Ranking) Ranking.registrar(q.id, op.certa);
     if (op.certa) estado.acertos++;
     else { botao.classList.add("er"); estado.erradas.push(q); }
 
@@ -155,6 +210,7 @@
   function mostrarResultado() {
     estado.ativa = false;
     salvar();
+    if (window.Ranking) Ranking.sincronizar().catch(() => {});
     const total = estado.fila.length;
     const pct = Math.round((estado.acertos / total) * 100);
     app.innerHTML = `<h1>Resultado</h1>
@@ -162,9 +218,11 @@
       <p class="s">${pct}% de acertos</p>
       <div class="row">
         ${estado.erradas.length ? `<button class="btn" id="refazer">Refazer as ${estado.erradas.length} que errei</button>` : ""}
+        ${window.Ranking && Ranking.disponivel && Ranking.apelido() ? '<button class="btn" id="rk2">🏆 Ver ranking</button>' : ""}
         <button class="btn g" id="inicio">Voltar ao início</button>
       </div>`;
     if (estado.erradas.length) $("#refazer").onclick = () => iniciar(estado.erradas);
+    if ($("#rk2")) $("#rk2").onclick = telaRanking;
     $("#inicio").onclick = telaInicial;
   }
 
